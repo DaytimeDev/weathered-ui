@@ -14,13 +14,13 @@ pub struct Renderer {
     config: wgpu::SurfaceConfiguration,
     render_pipeline: wgpu::RenderPipeline,
     vertex_buffer: wgpu::Buffer,
-    num_vertices: u32,
+    _num_vertices: u32,
     index_buffer: wgpu::Buffer,
     num_indices: u32,
 }
 
 impl Renderer {
-    pub fn new(window: Arc<Window>, VERTICES: &[Vertex], INDICES: &[u16]) -> Self {
+    pub fn new(window: Arc<Window>, verticies: &[Vertex], indices: &[u16]) -> Self {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: wgpu::Backends::PRIMARY,
             backend_options: Default::default(),
@@ -99,18 +99,18 @@ impl Renderer {
 
         let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Vertex Buffer"),
-            contents: bytemuck::cast_slice(VERTICES),
+            contents: bytemuck::cast_slice(verticies),
             usage: wgpu::BufferUsages::VERTEX,
         });
 
         let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Index Buffer"),
-            contents: bytemuck::cast_slice(INDICES),
+            contents: bytemuck::cast_slice(indices),
             usage: wgpu::BufferUsages::INDEX,
         });
 
-        let num_vertices = VERTICES.len() as u32;
-        let num_indices = INDICES.len() as u32;
+        let _num_vertices = verticies.len() as u32;
+        let num_indices = indices.len() as u32;
 
         Self {
             instance,
@@ -121,7 +121,7 @@ impl Renderer {
             window,
             render_pipeline,
             vertex_buffer,
-            num_vertices,
+            _num_vertices,
             index_buffer,
             num_indices,
         }

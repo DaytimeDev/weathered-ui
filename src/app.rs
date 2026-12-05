@@ -3,7 +3,7 @@ use std::sync::Arc;
 use winit::{
     application::ApplicationHandler,
     event::WindowEvent,
-    event_loop::ActiveEventLoop,
+    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
     window::{Window, WindowId},
 };
 
@@ -11,7 +11,7 @@ use crate::renderer::{renderer::Renderer, vertex::Vertex};
 
 #[derive(Default)]
 pub struct App {
-    window: Option<Arc<Window>>,
+    _window: Option<Arc<Window>>,
     app_state: Option<Renderer>,
 }
 
@@ -72,5 +72,13 @@ impl ApplicationHandler for App {
             }
             _ => {}
         }
+    }
+}
+
+impl App {
+    pub fn run() {
+        let event_loop = EventLoop::new().unwrap();
+        event_loop.set_control_flow(ControlFlow::Poll);
+        event_loop.run_app(&mut App::default()).unwrap();
     }
 }
