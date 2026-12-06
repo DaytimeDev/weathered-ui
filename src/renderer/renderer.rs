@@ -1,5 +1,4 @@
 use std::sync::Arc;
-use wgpu::util::DeviceExt;
 
 use winit::window::Window;
 
@@ -13,14 +12,15 @@ pub struct Renderer {
     queue: wgpu::Queue,
     config: wgpu::SurfaceConfiguration,
     render_pipeline: wgpu::RenderPipeline,
+    vertices: Vec<Vertex>, // The vertex's which will then be put into the buffer afterwards
+    indices: Vec<u16>,     // The indices stored before moving into the buffer
     vertex_buffer: wgpu::Buffer,
-    _num_vertices: u32,
     index_buffer: wgpu::Buffer,
-    num_indices: u32,
 }
 
 impl Renderer {
-    pub fn new(window: Arc<Window>, verticies: &[Vertex], indices: &[u16]) -> Self {
+    pub fn new(window: Arc<Window>) -> Self {
+        // The instance of wgpu
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: wgpu::Backends::PRIMARY,
             backend_options: Default::default(),
@@ -97,20 +97,25 @@ impl Renderer {
             cache: None,          // 6.
         });
 
-        let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Vertex Buffer"),
-            contents: bytemuck::cast_slice(verticies),
-            usage: wgpu::BufferUsages::VERTEX,
+        let vertices: Vec<Vertex> = Vec::new();
+        let indices: Vec<u16> = Vec::new();
+
+        const MAX_VERTICES: usize = 10_000;
+        const MAX_INDICES: usize = 15_000;
+
+        let vertex_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("Dynamic Vertex Buffer"),
+            size: (MAX_VERTICES * std::mem::size_of::<Vertex>()) as u64,
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
         });
 
-        let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Index Buffer"),
-            contents: bytemuck::cast_slice(indices),
-            usage: wgpu::BufferUsages::INDEX,
+        let index_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("Dynamic Index Buffer"),
+            size: (MAX_INDICES * std::mem::size_of::<u16>()) as u64,
+            usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
         });
-
-        let _num_vertices = verticies.len() as u32;
-        let num_indices = indices.len() as u32;
 
         Self {
             instance,
@@ -121,9 +126,9 @@ impl Renderer {
             window,
             render_pipeline,
             vertex_buffer,
-            _num_vertices,
             index_buffer,
-            num_indices,
+            indices,
+            vertices,
         }
     }
     pub fn render(&mut self) {
@@ -157,6 +162,14 @@ impl Renderer {
                 label: Some("Render Encoder"),
             });
 
+        // Write the new CPU values of the vertices and incices to the GPU Buffer -> The GPU will handle its data from this point.
+        if !self.vertices.is_empty() {
+            self.queue
+                .write_buffer(&self.vertex_buffer, 0, bytemuck::cast_slice(&self.vertices));
+            self.queue
+                .write_buffer(&self.index_buffer, 0, bytemuck::cast_slice(&self.indices));
+        }
+
         {
             let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("Render Pass"),
@@ -166,6 +179,7 @@ impl Renderer {
                     depth_slice: None,
                     ops: wgpu::Operations {
                         load: wgpu::LoadOp::Clear(wgpu::Color {
+                            // Background Colour
                             r: 0.05,
                             g: 0.05,
                             b: 0.05,
@@ -183,8 +197,11 @@ impl Renderer {
             render_pass.set_pipeline(&self.render_pipeline);
             render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
             render_pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16);
-            render_pass.draw_indexed(0..self.num_indices, 0, 0..1);
+            render_pass.draw_indexed(0..self.indices.len() as u32, 0, 0..1);
         } // Have this in its own scope
+
+        self.vertices.clear(); // Each frame the new data will be re-added
+        self.indices.clear(); // Same for this
 
         self.queue.submit([encoder.finish()]);
         self.window.pre_present_notify();
@@ -199,5 +216,42 @@ impl Renderer {
     }
     pub fn update(&mut self) {
         todo!()
+    }
+
+    // This should create some new vertices for a rectangle, push them into the vertex buffer and index buffer.
+    // Somehow know how to remove them OR generate the entire UI again every frame -> yet to be decided
+    pub fn draw_rect(&mut self, pos_x: f32, pos_y: f32, width: f32, height: f32, color: [f32; 3]) {
+        let base_vertex = self.vertices.len() as u16;
+        let hw = width / 2.0;
+        let hh = height / 2.0;
+
+        // Counter-clockwise winding (matches your FrontFace::Ccw)
+        self.vertices.extend_from_slice(&[
+            Vertex {
+                position: [pos_x - hw, pos_y + hh, 0.0],
+                color,
+            }, // 0: Top-Left
+            Vertex {
+                position: [pos_x - hw, pos_y - hh, 0.0],
+                color,
+            }, // 1: Bottom-Left
+            Vertex {
+                position: [pos_x + hw, pos_y - hh, 0.0],
+                color,
+            }, // 2: Bottom-Right
+            Vertex {
+                position: [pos_x + hw, pos_y + hh, 0.0],
+                color,
+            }, // 3: Top-Right
+        ]);
+
+        self.indices.extend_from_slice(&[
+            base_vertex,
+            base_vertex + 1,
+            base_vertex + 2,
+            base_vertex,
+            base_vertex + 2,
+            base_vertex + 3,
+        ]);
     }
 }

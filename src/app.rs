@@ -7,17 +7,21 @@ use winit::{
     window::{Window, WindowId},
 };
 
-use crate::renderer::{renderer::Renderer, vertex::Vertex};
+use crate::{
+    components::{self, button::Button, component::Component},
+    renderer::{renderer::Renderer, vertex::Vertex},
+};
 
 #[derive(Default)]
 pub struct App {
     _window: Option<Arc<Window>>,
-    app_state: Option<Renderer>,
+    renderer: Option<Renderer>,
+    ui_components: Vec<Box<dyn Component>>,
 }
 
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        if self.app_state.is_some() {
+        if self.renderer.is_some() {
             return;
         }
         let window = Arc::new(
@@ -26,45 +30,19 @@ impl ApplicationHandler for App {
                 .expect("failed to create window"),
         );
 
-        // TODO: This is TEMPORARY, must be sorted out, only moved for now for abstraction
-        const VERTICES: &[Vertex] = &[
-            Vertex {
-                position: [-0.0868241, 0.49240386, 0.0],
-                color: [0.5, 0.0, 0.1],
-            }, // A
-            Vertex {
-                position: [-0.49513406, 0.06958647, 0.0],
-                color: [0.2, 0.0, 0.5],
-            }, // B
-            Vertex {
-                position: [-0.21918549, -0.44939706, 0.0],
-                color: [0.5, 0.0, 0.5],
-            }, // C
-            Vertex {
-                position: [0.35966998, -0.3473291, 0.0],
-                color: [0.5, 0.0, 0.5],
-            }, // D
-            Vertex {
-                position: [0.44147372, 0.2347359, 0.0],
-                color: [0.5, 0.0, 0.5],
-            }, // E
-        ];
-
-        const INDICES: &[u16] = &[0, 1, 4, 1, 2, 4, 2, 3, 4];
-
-        let state = Renderer::new(window, VERTICES, INDICES);
+        let state = Renderer::new(window);
         state.window.request_redraw();
-        self.app_state = Some(state);
+        self.renderer = Some(state);
     }
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
-        let Some(app_state) = self.app_state.as_mut() else {
+        let Some(app_state) = self.renderer.as_mut() else {
             return;
         };
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::RedrawRequested => {
-                app_state.render();
+                self.render();
             }
             WindowEvent::Resized(new_size) => {
                 let (width, height) = (new_size.width, new_size.height);
@@ -79,6 +57,26 @@ impl App {
     pub fn run() {
         let event_loop = EventLoop::new().unwrap();
         event_loop.set_control_flow(ControlFlow::Poll);
-        event_loop.run_app(&mut App::default()).unwrap();
+        let mut my_app = App::default();
+
+        let my_button = Box::new(Button {
+            position: [0.0, 0.0, 0.0],
+            color: [0.5, 1.0, 0.5],
+            label: "None".into(),
+            size: [0.25, 0.25],
+        });
+
+        my_app.ui_components.push(my_button);
+
+        event_loop.run_app(&mut my_app).unwrap();
+    }
+
+    pub fn render(&mut self) {
+        if let Some(renderer) = &mut self.renderer {
+            for comp in &self.ui_components {
+                comp.render(renderer);
+            }
+            renderer.render();
+        }
     }
 }
