@@ -16,6 +16,10 @@ This project aims to make my own UI framework in rust which hopefully will also 
   - [ ] Implement proper position data
   - [ ] Allow parent components exluseively to hold and position children, e.g. `Column` & `Row`
   - [ ] Event Intregration
+  - [ ] Consider adding SDF -> For Corner Radius, Circles, other obscure shapes
+  - [ ] Animation Capabilities
+- [ ] Rendering Features
+  - [ ] Anti-Aliasing
 - [ ] Safety Fallbacks
   - [ ] Vertex Limits Management -> May be reachable so don't allow this / warn
 - [ ] Convert to proper library / create

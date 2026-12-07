@@ -4,7 +4,8 @@ use winit::{
     application::ApplicationHandler,
     event::WindowEvent,
     event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
-    window::{Window, WindowId},
+    platform::windows::IconExtWindows,
+    window::{Icon, Window, WindowId},
 };
 
 use crate::{
@@ -23,10 +24,15 @@ impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.renderer.is_some() {
             return;
-        }
+        };
+        // TODO: Add app icon using Icon -> Load an image in then set it
         let window = Arc::new(
             event_loop
-                .create_window(Window::default_attributes().with_title("wgpu 2D"))
+                .create_window(
+                    Window::default_attributes()
+                        .with_title("weathered-ui")
+                        .with_content_protected(true),
+                )
                 .expect("failed to create window"),
         );
 
@@ -42,6 +48,7 @@ impl ApplicationHandler for App {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::RedrawRequested => {
+                self.update();
                 self.render();
             }
             WindowEvent::Resized(new_size) => {
@@ -54,19 +61,12 @@ impl ApplicationHandler for App {
 }
 
 impl App {
-    pub fn run() {
+    pub fn run(ui_components: Vec<Box<dyn Component>>) {
         let event_loop = EventLoop::new().unwrap();
         event_loop.set_control_flow(ControlFlow::Poll);
         let mut my_app = App::default();
 
-        let my_button = Box::new(Button {
-            position: [0.0, 0.0, 0.0],
-            color: [0.5, 1.0, 0.5],
-            label: "None".into(),
-            size: [0.25, 0.25],
-        });
-
-        my_app.ui_components.push(my_button);
+        my_app.ui_components = ui_components;
 
         event_loop.run_app(&mut my_app).unwrap();
     }
@@ -77,6 +77,12 @@ impl App {
                 comp.render(renderer);
             }
             renderer.render();
+        }
+    }
+
+    pub fn update(&mut self) {
+        for component in &mut self.ui_components {
+            component.update();
         }
     }
 }

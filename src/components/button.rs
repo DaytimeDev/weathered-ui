@@ -1,4 +1,7 @@
-use winit::dpi::Position;
+use std::{
+    f64::consts::PI,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use crate::components::component::Component;
 
@@ -21,5 +24,9 @@ impl Component for Button {
     }
     fn handle_event(&mut self, event: &winit::event::WindowEvent) {
         println!("EVENT CALLED FOR BUTTON")
+    }
+
+    fn update(&mut self) {
+        // This is where the component runs its updates every frame, this doesn't have any contact with the renderer, it just allows for component properties to be changed.
     }
 }

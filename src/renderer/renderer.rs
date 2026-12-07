@@ -222,25 +222,25 @@ impl Renderer {
     // Somehow know how to remove them OR generate the entire UI again every frame -> yet to be decided
     pub fn draw_rect(&mut self, pos_x: f32, pos_y: f32, width: f32, height: f32, color: [f32; 3]) {
         let base_vertex = self.vertices.len() as u16;
-        let hw = width / 2.0;
-        let hh = height / 2.0;
+        let half_width = width / 2.0;
+        let half_height = height / 2.0;
 
         // Counter-clockwise winding (matches your FrontFace::Ccw)
         self.vertices.extend_from_slice(&[
             Vertex {
-                position: [pos_x - hw, pos_y + hh, 0.0],
+                position: [pos_x - half_width, pos_y + half_height, 0.0],
                 color,
             }, // 0: Top-Left
             Vertex {
-                position: [pos_x - hw, pos_y - hh, 0.0],
+                position: [pos_x - half_width, pos_y - half_height, 0.0],
                 color,
             }, // 1: Bottom-Left
             Vertex {
-                position: [pos_x + hw, pos_y - hh, 0.0],
+                position: [pos_x + half_width, pos_y - half_height, 0.0],
                 color,
             }, // 2: Bottom-Right
             Vertex {
-                position: [pos_x + hw, pos_y + hh, 0.0],
+                position: [pos_x + half_width, pos_y + half_height, 0.0],
                 color,
             }, // 3: Top-Right
         ]);
