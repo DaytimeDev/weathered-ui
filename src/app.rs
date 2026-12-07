@@ -4,12 +4,11 @@ use winit::{
     application::ApplicationHandler,
     event::WindowEvent,
     event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
-    platform::windows::IconExtWindows,
-    window::{Icon, Window, WindowId},
+    window::{Window, WindowId},
 };
 
 use crate::{
-    components::{self, button::Button, component::Component},
+    components::component::Component,
     renderer::{renderer::Renderer, vertex::Vertex},
 };
 
@@ -28,11 +27,7 @@ impl ApplicationHandler for App {
         // TODO: Add app icon using Icon -> Load an image in then set it
         let window = Arc::new(
             event_loop
-                .create_window(
-                    Window::default_attributes()
-                        .with_title("weathered-ui")
-                        .with_content_protected(true),
-                )
+                .create_window(Window::default_attributes().with_title("weathered-ui"))
                 .expect("failed to create window"),
         );
 

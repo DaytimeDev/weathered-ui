@@ -23,4 +23,6 @@ This project aims to make my own UI framework in rust which hopefully will also 
 - [ ] Safety Fallbacks
   - [ ] Vertex Limits Management -> May be reachable so don't allow this / warn
 - [ ] Convert to proper library / create
+  - [ ] Add config stuff
+    - [ ] E.g. Make the window with_content_protected, which makes it so you cant screenshot etc 
 - [ ] Add more to the todo list...

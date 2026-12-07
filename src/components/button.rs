@@ -1,8 +1,3 @@
-use std::{
-    f64::consts::PI,
-    time::{SystemTime, UNIX_EPOCH},
-};
-
 use crate::components::component::Component;
 
 pub struct Button {
