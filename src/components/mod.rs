@@ -1,2 +1,2 @@
-pub mod button;
-pub mod component;
+pub mod layout;
+pub mod primitives;

@@ -1,12 +1,12 @@
 use weathered_ui::{
     app::App,
-    components::{button::Button, component::Component},
+    components::primitives::{button::Button, primitive::Primitive},
 };
 
 fn main() {
     env_logger::init();
 
-    let mut ui_components: Vec<Box<dyn Component>> = Vec::new();
+    let mut ui_components: Vec<Box<dyn Primitive>> = Vec::new();
 
     let my_button = Box::new(Button {
         position: [0.0, 0.0, 0.0],

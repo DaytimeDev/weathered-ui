@@ -1,4 +1,4 @@
-use crate::components::component::Component;
+use crate::components::primitives::primitive::Primitive;
 
 pub struct Button {
     pub label: String,
@@ -7,7 +7,7 @@ pub struct Button {
     pub color: [f32; 3],
 }
 
-impl Component for Button {
+impl Primitive for Button {
     fn render(&self, renderer: &mut crate::renderer::renderer::Renderer) {
         renderer.draw_rect(
             self.position[0],
@@ -18,7 +18,7 @@ impl Component for Button {
         );
     }
     fn handle_event(&mut self, event: &winit::event::WindowEvent) {
-        println!("EVENT CALLED FOR BUTTON")
+        println!("EVENT CALLED FOR BUTTON: {:?}", event)
     }
 
     fn update(&mut self) {

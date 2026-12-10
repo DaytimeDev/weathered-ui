@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use wgpu::TextureFormat::Rgba8Uint;
 use winit::window::Window;
 
 use crate::renderer::vertex::Vertex;
@@ -16,6 +17,31 @@ pub struct Renderer {
     indices: Vec<u16>,     // The indices stored before moving into the buffer
     vertex_buffer: wgpu::Buffer,
     index_buffer: wgpu::Buffer,
+    msaa_view: wgpu::TextureView,
+}
+
+const SAMPLE_COUNT: u32 = 4;
+
+fn create_msaa_view(
+    device: &wgpu::Device,
+    config: &wgpu::SurfaceConfiguration,
+) -> wgpu::TextureView {
+    let texture = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("MSAA Texture"),
+        size: wgpu::Extent3d {
+            width: config.width,
+            height: config.height,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: SAMPLE_COUNT,
+        dimension: wgpu::TextureDimension::D2,
+        format: config.format, // must match the surface format, not a hardcoded one
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+        texture_binding_view_dimension: None,
+    });
+    texture.create_view(&wgpu::TextureViewDescriptor::default())
 }
 
 impl Renderer {
@@ -89,7 +115,7 @@ impl Renderer {
             },
             depth_stencil: None, // 1.
             multisample: wgpu::MultisampleState {
-                count: 1,                         // 2.
+                count: SAMPLE_COUNT,              // 2.
                 mask: !0,                         // 3.
                 alpha_to_coverage_enabled: false, // 4.
             },
@@ -117,6 +143,8 @@ impl Renderer {
             mapped_at_creation: false,
         });
 
+        let msaa_view = create_msaa_view(&device, &config);
+
         Self {
             instance,
             device,
@@ -129,6 +157,7 @@ impl Renderer {
             index_buffer,
             indices,
             vertices,
+            msaa_view,
         }
     }
     pub fn render(&mut self) {
@@ -174,8 +203,8 @@ impl Renderer {
             let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("Render Pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &view,
-                    resolve_target: None,
+                    view: &self.msaa_view,
+                    resolve_target: Some(&view),
                     depth_slice: None,
                     ops: wgpu::Operations {
                         load: wgpu::LoadOp::Clear(wgpu::Color {
@@ -212,6 +241,7 @@ impl Renderer {
             self.config.width = width;
             self.config.height = height;
             self.surface.configure(&self.device, &self.config);
+            self.msaa_view = create_msaa_view(&self.device, &self.config);
         }
     }
     pub fn update(&mut self) {
@@ -228,7 +258,7 @@ impl Renderer {
         // Counter-clockwise winding (matches your FrontFace::Ccw)
         self.vertices.extend_from_slice(&[
             Vertex {
-                position: [pos_x - half_width, pos_y + half_height, 0.0],
+                position: [pos_x - half_width + 0.05, pos_y + half_height, 0.0],
                 color,
             }, // 0: Top-Left
             Vertex {
@@ -240,7 +270,7 @@ impl Renderer {
                 color,
             }, // 2: Bottom-Right
             Vertex {
-                position: [pos_x + half_width, pos_y + half_height, 0.0],
+                position: [pos_x + half_width - 0.05, pos_y + half_height, 0.0],
                 color,
             }, // 3: Top-Right
         ]);

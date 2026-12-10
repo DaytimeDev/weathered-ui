@@ -7,16 +7,13 @@ use winit::{
     window::{Window, WindowId},
 };
 
-use crate::{
-    components::component::Component,
-    renderer::{renderer::Renderer, vertex::Vertex},
-};
+use crate::{components::primitives::primitive::Primitive, renderer::renderer::Renderer};
 
 #[derive(Default)]
 pub struct App {
     _window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
-    ui_components: Vec<Box<dyn Component>>,
+    ui_components: Vec<Box<dyn Primitive>>,
 }
 
 impl ApplicationHandler for App {
@@ -56,7 +53,7 @@ impl ApplicationHandler for App {
 }
 
 impl App {
-    pub fn run(ui_components: Vec<Box<dyn Component>>) {
+    pub fn run(ui_components: Vec<Box<dyn Primitive>>) {
         let event_loop = EventLoop::new().unwrap();
         event_loop.set_control_flow(ControlFlow::Poll);
         let mut my_app = App::default();
