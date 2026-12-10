@@ -258,7 +258,7 @@ impl Renderer {
         // Counter-clockwise winding (matches your FrontFace::Ccw)
         self.vertices.extend_from_slice(&[
             Vertex {
-                position: [pos_x - half_width + 0.05, pos_y + half_height, 0.0],
+                position: [pos_x - half_width, pos_y + half_height, 0.0],
                 color,
             }, // 0: Top-Left
             Vertex {
@@ -270,7 +270,7 @@ impl Renderer {
                 color,
             }, // 2: Bottom-Right
             Vertex {
-                position: [pos_x + half_width - 0.05, pos_y + half_height, 0.0],
+                position: [pos_x + half_width, pos_y + half_height, 0.0],
                 color,
             }, // 3: Top-Right
         ]);
