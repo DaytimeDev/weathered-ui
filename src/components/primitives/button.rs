@@ -1,4 +1,4 @@
-use crate::components::primitives::primitive::Primitive;
+use crate::{components::primitives::primitive::Primitive, sdf};
 
 pub struct Button {
     pub label: String,
@@ -21,7 +21,25 @@ impl Primitive for Button {
         println!("EVENT CALLED FOR BUTTON: {:?}", event)
     }
 
-    fn update(&mut self) {
-        // This is where the component runs its updates every frame, this doesn't have any contact with the renderer, it just allows for component properties to be changed.
+    fn update(&mut self, mouse_pos: [f32; 2], mouse_down: bool, mouse_on_screen: bool) {
+        // Compute offset from button center
+        let offset = [
+            mouse_pos[0] - self.position[0],
+            mouse_pos[1] - self.position[1],
+        ];
+        // Use half-size for SDF
+        let half_size = [self.size[0] / 2.0, self.size[1] / 2.0];
+        let dist = sdf::rectangle_sdf(offset, half_size);
+
+        let hovered = dist <= 0.0;
+        if hovered && mouse_on_screen {
+            println!("Button is hovered!");
+            if mouse_down {
+                println!("Button is clicked!");
+                // Trigger your button action here
+            }
+        } else {
+            println!("Button is not used")
+        }
     }
 }

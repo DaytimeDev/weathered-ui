@@ -15,15 +15,15 @@ fn main() {
         size: [0.25, 0.25],
     });
 
-    let my_button_2 = Box::new(Button {
-        position: [0.0, 0.0, 0.0],
-        color: [0.2, 1.0, 0.2],
-        label: "None".into(),
-        size: [0.20, 0.20],
-    });
+    // let my_button_2 = Box::new(Button {
+    //     position: [0.0, 0.0, 0.0],
+    //     color: [0.2, 1.0, 0.2],
+    //     label: "None".into(),
+    //     size: [0.20, 0.20],
+    // });
 
     ui_components.push(my_button);
-    ui_components.push(my_button_2);
+    // ui_components.push(my_button_2);
 
     App::run(ui_components); // The app now owns the components
     // For the system I am considering writing the code and rules, e.g. animations here, then the app owns it later on?

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use winit::{
     application::ApplicationHandler,
-    event::WindowEvent,
+    event::{ElementState, MouseButton, WindowEvent},
     event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
     window::{Window, WindowId},
 };
@@ -11,9 +11,13 @@ use crate::{components::primitives::primitive::Primitive, renderer::renderer::Re
 
 #[derive(Default)]
 pub struct App {
-    _window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
     ui_components: Vec<Box<dyn Primitive>>,
+
+    // UI Uses
+    mouse_position: [f32; 2],
+    mouse_down: bool,
+    mouse_on_screen: bool,
 }
 
 impl ApplicationHandler for App {
@@ -47,6 +51,32 @@ impl ApplicationHandler for App {
                 let (width, height) = (new_size.width, new_size.height);
                 app_state.resize(width, height);
             }
+            WindowEvent::CursorMoved { position, .. } => {
+                if let Some(renderer) = &self.renderer {
+                    let (width, height) = {
+                        let size = renderer.window.inner_size();
+                        (size.width as f64, size.height as f64)
+                    };
+                    // Map to NDC: [-1, 1] range
+                    let x = 2.0 * (position.x / width) - 1.0;
+                    let y = 1.0 - 2.0 * (position.y / height); // Flip Y for NDC
+                    self.mouse_position = [x as f32, y as f32];
+                }
+            }
+            WindowEvent::MouseInput {
+                device_id: _,
+                state,
+                button,
+            } => {
+                if button == MouseButton::Left {
+                    self.mouse_down = match state {
+                        ElementState::Pressed => true,
+                        _ => false,
+                    };
+                }
+            }
+            WindowEvent::CursorEntered { device_id: _ } => self.mouse_on_screen = true,
+            WindowEvent::CursorLeft { device_id: _ } => self.mouse_on_screen = false,
             _ => {}
         }
     }
@@ -74,7 +104,7 @@ impl App {
 
     pub fn update(&mut self) {
         for component in &mut self.ui_components {
-            component.update();
+            component.update(self.mouse_position, self.mouse_down, self.mouse_on_screen);
         }
     }
 }
