@@ -32,6 +32,7 @@ impl Primitive for Button {
         let dist = sdf::rectangle_sdf(offset, half_size);
 
         let hovered = dist <= 0.0;
+        // Check if mouse is on screen, if not the position is 0, 0 which is the centre -> anything in centre would be hovered
         if hovered && mouse_on_screen {
             println!("Button is hovered!");
             if mouse_down {
