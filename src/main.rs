@@ -1,6 +1,12 @@
 use weathered_ui::{
     app::App,
-    components::primitives::{button::Button, primitive::Primitive},
+    components::{
+        animations::animated::Animated,
+        primitives::{
+            button::Button,
+            primitive::{Primitive, PrimitiveEvent},
+        },
+    },
 };
 
 fn main() {
@@ -8,11 +14,19 @@ fn main() {
 
     let mut ui_components: Vec<Box<dyn Primitive>> = Vec::new();
 
+    let x_pos: Animated<f32> = Animated::new(0.0);
+
+    let x = x_pos.get_value();
+
     let my_button = Box::new(Button {
         position: [0.0, 0.0, 0.0],
         color: [0.5, 1.0, 0.5],
         label: "None".into(),
         size: [0.25, 0.25],
+        event_callback: Some(Box::new(|event| match event {
+            PrimitiveEvent::Clicked => println!("CLICKED RAN CALLBACK"),
+            _ => println!("OTHER"),
+        })),
     });
 
     // let my_button_2 = Box::new(Button {

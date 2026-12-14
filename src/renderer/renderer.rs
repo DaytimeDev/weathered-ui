@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use wgpu::TextureFormat::Rgba8Uint;
 use winit::window::Window;
 
 use crate::renderer::vertex::Vertex;
