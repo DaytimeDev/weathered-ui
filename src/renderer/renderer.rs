@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use winit::window::Window;
 
-use crate::renderer::vertex::Vertex;
+use crate::{components::primitives::color::Color, renderer::vertex::Vertex};
 
 pub struct Renderer {
     pub window: Arc<Window>,
@@ -249,10 +249,12 @@ impl Renderer {
 
     // This should create some new vertices for a rectangle, push them into the vertex buffer and index buffer.
     // Somehow know how to remove them OR generate the entire UI again every frame -> yet to be decided
-    pub fn draw_rect(&mut self, pos_x: f32, pos_y: f32, width: f32, height: f32, color: [f32; 3]) {
+    pub fn draw_rect(&mut self, pos_x: f32, pos_y: f32, width: f32, height: f32, color: Color) {
         let base_vertex = self.vertices.len() as u16;
         let half_width = width / 2.0;
         let half_height = height / 2.0;
+
+        let color = color.to_array();
 
         // Counter-clockwise winding (matches your FrontFace::Ccw)
         self.vertices.extend_from_slice(&[
