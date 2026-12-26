@@ -4,7 +4,7 @@ use crate::renderer::renderer::Renderer;
 pub enum PrimitiveEvent {
     Clicked,
     Hovered,
-    Drag,
+    Drag, // TODO
 }
 
 pub trait Primitive {

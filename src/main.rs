@@ -14,6 +14,8 @@ fn main() {
 
     let mut ui_components: Vec<Box<dyn Primitive>> = Vec::new();
 
+    // For animations, for children use something like an "IntoAnimation" which is any tpye that can be converted to animation,
+    // check GPUI Into Element for inspo
     let x_pos: Animated<f32> = Animated::new(0.0);
 
     let x = x_pos.get_value();
